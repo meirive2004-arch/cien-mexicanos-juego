@@ -69,25 +69,31 @@ with tab1:
 with tab2:
     st.header("Control del Juego")
     
-    idx = st.session_state.pregunta_actual
-    st.subheader(f"Pregunta {idx + 1}: {preguntas_db[idx]['pregunta']}")
+    # Pedir contraseña para ver esta sección
+    password = st.text_input("Introduce la clave de admin para controlar el juego:", type="password")
     
-    # Mostrar respuestas
-    cols = st.columns(2)
-    for i, (resp, puntos) in enumerate(preguntas_db[idx]['respuestas']):
-        with cols[i % 2]:
-            with st.expander(f"Respuesta de {puntos} puntos"):
-                st.write(f"**{resp}**")
+    if password == "1234": # <-- Aquí puedes cambiar la clave por la que quieras
+        idx = st.session_state.pregunta_actual
+        st.subheader(f"Pregunta {idx + 1}: {preguntas_db[idx]['pregunta']}")
+        
+        # Mostrar respuestas
+        cols = st.columns(2)
+        for i, (resp, puntos) in enumerate(preguntas_db[idx]['respuestas']):
+            with cols[i % 2]:
+                with st.expander(f"Respuesta de {puntos} puntos"):
+                    st.write(f"**{resp}**")
 
-    st.divider()
-    
-    if st.button("🔄 Reiniciar Botón (Siguiente Ronda)"):
-        estado_compartido["equipo_ganador"] = None
-        estado_compartido["hora"] = None
-        st.rerun()
-    
-    if st.button("➡️ Siguiente Pregunta"):
-        if st.session_state.pregunta_actual < len(preguntas_db) - 1:
-            st.session_state.pregunta_actual += 1
+        st.divider()
+        
+        if st.button("🔄 Reiniciar Botón (Siguiente Ronda)"):
             estado_compartido["equipo_ganador"] = None
+            estado_compartido["hora"] = None
             st.rerun()
+        
+        if st.button("➡️ Siguiente Pregunta"):
+            if st.session_state.pregunta_actual < len(preguntas_db) - 1:
+                st.session_state.pregunta_actual += 1
+                estado_compartido["equipo_ganador"] = None
+                st.rerun()
+    else:
+        st.warning("Acceso restringido. Solo el administrador puede ver las respuestas.")
